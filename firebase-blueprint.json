@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "CustomerCompany": {
+      "title": "CustomerCompany",
+      "description": "Hồ sơ công ty khách hàng doanh nghiệp trong sổ danh bạ nội bộ ClientFinder.",
+      "type": "object",
+      "properties": {
+        "company_name": {
+          "type": "string",
+          "description": "Tên công ty khách hàng (bắt buộc).",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contact_name": {
+          "type": "string",
+          "description": "Họ và tên người liên hệ chính.",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "Số điện thoại liên hệ.",
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "description": "Địa chỉ công ty dùng để mở Google Maps và xác định toạ độ.",
+          "maxLength": 400
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Vĩ độ địa lý (-90 đến 90) hoặc null khi chưa xác định."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Kinh độ địa lý (-180 đến 180) hoặc null khi chưa xác định."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID Firebase Auth của người tạo bản ghi (bất biến).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Email người tạo bản ghi (bất biến).",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thời điểm tạo bản ghi (server timestamp, bất biến)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thời điểm cập nhật gần nhất (server timestamp)."
+        }
+      },
+      "required": ["company_name", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Thông tin hồ sơ người dùng và trạng thái quyền truy cập nội bộ.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID Firebase Auth.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Địa chỉ email đăng nhập.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Tên hiển thị trên thanh đầu trang.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Ảnh đại diện (nếu đăng nhập bằng OAuth).",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thời điểm tạo hồ sơ (server timestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thời điểm cập nhật hồ sơ (server timestamp)."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Tài khoản quản trị viên có toàn quyền đọc/sửa/xoá tất cả công ty khách hàng.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/customerCompanies/{companyId}": {
+      "schema": { "$ref": "#/entities/CustomerCompany" },
+      "description": "Danh sách công ty khách hàng. Phân quyền theo bản ghi: người tạo hoặc quản trị viên được đọc, sửa, xoá; mọi người dùng đã xác thực được tạo."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Hồ sơ người dùng đã đăng nhập. Chỉ chủ sở hữu hoặc quản trị viên được đọc; không chứa trường phân quyền do client tự ghi."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Danh sách UID quản trị viên. Chỉ đọc bởi chính user hoặc admin; không cho client tự cấp quyền."
+    }
+  }
+}

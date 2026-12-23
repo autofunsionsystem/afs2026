@@ -1,0 +1,6 @@
+{
+  "name": "ClientFinder",
+  "description": "Sổ danh bạ nội bộ cho quản lý công ty dịch vụ, tra cứu khách hàng doanh nghiệp và xem vị trí trên bản đồ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
